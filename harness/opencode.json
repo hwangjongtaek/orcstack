@@ -11,6 +11,11 @@
     "include": [
       "skills/**"
     ],
+    "exclude": [
+      "skills/*/scripts/test/**",
+      "skills/**/*.test.*",
+      "skills/**/*.test-helper.*"
+    ],
     "hooks": false
   },
   "capabilities": {
