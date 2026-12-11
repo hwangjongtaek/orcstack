@@ -27,7 +27,7 @@ test("model e2e runs weekly rather than nightly, and only when an API key or a s
   assert.match(modelJob, /ANTHROPIC_API_KEY: \$\{\{ secrets\.ANTHROPIC_API_KEY \}\}/);
   assert.match(modelJob, /CLAUDE_CODE_OAUTH_TOKEN: \$\{\{ secrets\.CLAUDE_CODE_OAUTH_TOKEN \}\}/);
   assert.match(modelJob, /if: env\.ANTHROPIC_API_KEY != '' \|\| env\.CLAUDE_CODE_OAUTH_TOKEN != ''/);
-  for (const script of ["tests/e2e/routing.mjs", "tests/e2e/gate.mjs", "tests/e2e/extensions.mjs --case extend", "tests/e2e/extensions.mjs --case off"]) {
+  for (const script of ["tests/e2e/routing.mjs --repeat 2", "tests/e2e/gate.mjs", "tests/e2e/extensions.mjs --case extend", "tests/e2e/extensions.mjs --case off"]) {
     assert.ok(wf.includes(`e2e ${script}\n`), script);
   }
   for (const job of ["check", "install-smoke"]) {
@@ -38,7 +38,7 @@ test("model e2e runs weekly rather than nightly, and only when an API key or a s
 
 test("npm run e2e:model runs the same model e2e locally on a logged-in Claude Code", () => {
   const scripts = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
-  for (const script of ["tests/e2e/routing.mjs", "tests/e2e/gate.mjs", "tests/e2e/extensions.mjs --case extend", "tests/e2e/extensions.mjs --case off"]) {
+  for (const script of ["tests/e2e/routing.mjs --repeat 2", "tests/e2e/gate.mjs", "tests/e2e/extensions.mjs --case extend", "tests/e2e/extensions.mjs --case off"]) {
     assert.ok(scripts["e2e:model"]?.includes(`node ${script}`), script);
   }
   assert.equal(scripts["e2e:install"], "node tests/e2e/install-smoke.mjs");
