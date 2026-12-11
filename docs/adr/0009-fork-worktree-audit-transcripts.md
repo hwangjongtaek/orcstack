@@ -1,6 +1,6 @@
 # ADR-0009: worktree-audit.sh를 fork해 하네스별 대화 기록을 읽는다
 
-- 상태: Proposed
+- 상태: Accepted
 - 날짜: 2026-12-11
 - 마일스톤: M5
 
