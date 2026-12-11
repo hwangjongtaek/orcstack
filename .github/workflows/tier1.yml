@@ -22,4 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # tests/worktree-audit.test.mjs runs the upstream worktree-audit.sh, which needs rg (ADR-0009).
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
       - run: npm test

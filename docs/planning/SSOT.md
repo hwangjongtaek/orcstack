@@ -1,7 +1,7 @@
 # orcstack Planning SSOT
 
 - 소유자: orcstack maintainer
-- 최종 변경: 2026-11-16. §3 하네스별 설치·호출·라우팅·업데이트 안내와 모델 설정 명시
+- 최종 변경: 2026-12-11. §5 upstream 스크립트 fork 금지에 `worktree-audit.sh` 예외(ADR-0009) 추가
 - 변경 규칙: 의도가 바뀌면 구현 전에 이 문서를 먼저 고치고 소유자 승인을 받는다. brief는 이 문서의 절 번호(`SSOT §n`)를 참조한다.
 
 ## §1 목적
@@ -45,7 +45,7 @@ Claude Code, Codex, oh-my-pi, opencode를 1급으로 지원한다. Cursor 전용
 - SDD·Spec Kit·Superpowers와 함께 쓰는 보완재가 되지 않는다.
 - Cursor를 지원 대상으로 두지 않는다.
 - upstream pi(oh-my-pi 이전 버전)를 지원하지 않는다.
-- upstream skill 스크립트를 node로 옮기거나 fork하지 않는다.
+- upstream skill 스크립트를 node로 옮기거나 fork하지 않는다. 예외는 [ADR-0009](../adr/0009-fork-worktree-audit-transcripts.md)의 `worktree-audit.sh` 하나다.
 
 ## §6 지켜야 할 계약
 
