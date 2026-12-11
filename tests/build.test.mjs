@@ -54,6 +54,22 @@ test("only the harness's include paths reach dist", () => {
   assert.ok(buildHarness(src, harness("claude-code"), opts).has("agents/x.md"));
 });
 
+test("every harness leaves upstream test files out of dist", () => {
+  const src = tree({
+    "skills/statechart/scripts/run.ts": "r",
+    "skills/statechart/scripts/test/cli.test.ts": "t",
+    "skills/statechart/scripts/test/corpus/Counter/ChartRun.out": "o",
+    "skills/orc-mode/scripts/watch-pr/cli.ts": "c",
+    "skills/orc-mode/scripts/watch-pr/cli.test.ts": "t",
+    "skills/orc-mode/scripts/watch-pr/fakes.test-helper.ts": "f",
+    "skills/test-audit/SKILL.md": "s",
+  });
+  for (const name of HARNESSES) {
+    const shipped = [...buildHarness(src, harness(name), opts).keys()].filter((p) => p.startsWith("skills/"));
+    assert.deepEqual(shipped, ["skills/orc-mode/scripts/watch-pr/cli.ts", "skills/statechart/scripts/run.ts", "skills/test-audit/SKILL.md"], name);
+  }
+});
+
 test("manifests carry the VERSION and the upstream attribution", () => {
   for (const name of HARNESSES) {
     const pkg = harness(name).package;

@@ -27,6 +27,7 @@ for (const name of HARNESSES) {
     assert.ok(typeof pkg.name === "string" && pkg.name !== "");
     assert.ok(pkg.manifest === null || /^\.[a-z-]+\/plugin\.json$/.test(pkg.manifest));
     assert.ok(Array.isArray(pkg.include) && pkg.include.includes("skills/**"));
+    assert.ok(Array.isArray(pkg.exclude) && pkg.exclude.every((glob) => typeof glob === "string" && glob !== ""), "exclude");
     assert.equal(typeof pkg.hooks, "boolean");
   });
 

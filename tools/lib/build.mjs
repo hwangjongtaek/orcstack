@@ -41,9 +41,10 @@ function render(path, text, harness) {
 export function buildHarness(srcFiles, harness, { version, hooks }) {
   const pkg = harness.package;
   const include = pkg.include.map(globToRegExp);
+  const exclude = pkg.exclude.map(globToRegExp);
   const out = new Map();
   for (const [path, bytes] of srcFiles) {
-    if (!include.some((re) => re.test(path))) continue;
+    if (!include.some((re) => re.test(path)) || exclude.some((re) => re.test(path))) continue;
     out.set(path, path.endsWith(".md") ? Buffer.from(render(path, bytes.toString("utf8"), harness), "utf8") : bytes);
   }
   const hasHooks = pkg.hooks && hooks.has("hooks.json");
