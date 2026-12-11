@@ -98,12 +98,6 @@
       "ssot": "§3"
     },
     {
-      "path": "skills/reflect/references/synthesizer.md",
-      "reason": "Matches the `new skill:` marker; Bugbot and model-slug examples replaced.",
-      "since": "c742dd61706fbacc1b95f1a20b7b988cf096ce6c",
-      "ssot": "§3, §6 C1"
-    },
-    {
       "path": "skills/setup-orcstack/SKILL.md",
       "reason": "Carries the upstream budget and defaults-v2 contract, but writes a harness-local plain model sheet with only detected identifiers and no provider-specific defaults.",
       "since": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",
