@@ -35,6 +35,7 @@
 
 - skill 본문(`src/skills/**`)은 영어로 쓴다.
 - 사람이 읽는 문서(README, `docs/`)와 커밋 메시지는 한국어로 쓴다.
+- orcstack 문서에는 `wiki.orchwang.dev`의 원본 링크를 자유롭게 포함한다. [원본 위키 글](https://wiki.orchwang.dev/2026/11/03/tdd-ratchet-lightweight-ci-pstack.html)을 출처나 배경 설명에 직접 연결할 수 있다. dstack의 독립 배포 조건을 이 저장소의 출처 링크 제한으로 적용하지 않는다.
 
 ## 도구
 
