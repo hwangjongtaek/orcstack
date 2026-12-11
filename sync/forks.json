@@ -92,6 +92,12 @@
       "ssot": "§3"
     },
     {
+      "path": "skills/orc-mode/scripts/worktree-audit.sh",
+      "reason": "Searches Claude Code, oh-my-pi, and Codex transcripts next to the upstream Cursor dir, so a worktree a recent chat touched is verify-recent-chat instead of safe. Only the transcript roots change; the bucket rules stay upstream's. The one exception to ADR-0002 D6, recorded in ADR-0009.",
+      "since": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+      "ssot": "§3, §5, §6 C4"
+    },
+    {
       "path": "skills/reflect/SKILL.md",
       "reason": "Cursor create-skill replaced with the authoring playbook; the new-skill marker is `new skill:`.",
       "since": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9",

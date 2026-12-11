@@ -69,9 +69,33 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
+# Transcripts, per harness. A chat is filed under the path it started in, so
+# each worktree adds its own dirs, and the prefix glob picks up worktrees
+# nested in the repo. opencode keeps chats in SQLite and is not searched.
+#   Cursor       ~/.cursor/projects/<repo path, / as ->/agent-transcripts
+#   Claude Code  ~/.claude/projects/<path, non-alphanumerics as ->
+#   oh-my-pi     ~/.omp/agent/sessions/-<path under $HOME>, -tmp-<path under
+#                the temp dir>, or --<path>--, with / \ : as -
+#   Codex        ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl, not per project,
+#                so only files changed inside the recent window
 slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
-transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+recent_days=4
+tmp_dir=$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P || echo "${TMPDIR:-/tmp}")
+chat_dirs() {
+	local omp
+	case "$1" in
+	"$tmp_dir"|"$tmp_dir"/*) omp="-tmp${1#"$tmp_dir"}" ;;
+	"$HOME"|"$HOME"/*) omp="${1#"$HOME"}"; omp="${omp:--}" ;;
+	*) omp="-$1" ;;
+	esac
+	for d in "$HOME/.claude/projects/$(printf '%s' "$1" | sed 's/[^a-zA-Z0-9]/-/g')"* \
+		"$HOME/.omp/agent/sessions/$(printf '%s' "$omp" | sed 's#[/\\:]#-#g')"*; do
+		[ -d "$d" ] && printf '%s\n' "$d"
+	done
+}
+transcripts=("$HOME/.cursor/projects/$slug/agent-transcripts")
+while IFS= read -r d; do transcripts+=("$d"); done < <(chat_dirs "$main_wt"
+	find "$HOME/.codex/sessions" -type f -name 'rollout-*.jsonl' -mtime -$((recent_days + 1)) 2>/dev/null)
 now=$(date +%s)
 
 echo "# base: $base"
@@ -111,13 +135,13 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
 	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
-		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
-			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
-		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
-			last=$(fmt_day "$last_ts" 2>/dev/null); fi
-	fi
-	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)
+	roots=("${transcripts[@]}")
+	while IFS= read -r d; do roots+=("$d"); done < <(chat_dirs "$wt")
+	f=$(rg -l -e "${wt}/" -e "${wt}\"" "${roots[@]}" 2>/dev/null \
+		| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
+	if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
+		last=$(fmt_day "$last_ts" 2>/dev/null); fi
+	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le $recent_days ] && echo yes || echo no)
 
 	case "$dirty" in wip:*) bucket=hold-wip ;; *)
 		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
