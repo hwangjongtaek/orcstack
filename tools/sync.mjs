@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { derive, scanResidue } from "./lib/derive.mjs";
-import { syncTrees } from "./lib/sync.mjs";
+import { CONFLICT_MARKER, syncTrees } from "./lib/sync.mjs";
 import { SYNC_FILES, loadSyncConfig } from "./lib/sync-config.mjs";
 import { readTree, writeTree } from "./derive.mjs";
 
@@ -57,7 +57,6 @@ function loadBaseRules(root, from) {
 }
 
 const skillDirs = (tree) => new Set([...tree.keys()].map((p) => p.match(/^skills\/[^/]+\//)?.[0]).filter(Boolean));
-const MARKER = /^(<<<<<<< orcstack|>>>>>>> upstream)$/m;
 
 function summary(from, to, result, residue, base, theirs) {
   const section = (title, list) => (list.length ? [`### ${title} (${list.length})`, "", ...list.map((p) => `- \`${p}\``), ""] : []);
@@ -117,7 +116,7 @@ function main(argv) {
   const ours = existsSync(srcDir) ? readTree(srcDir) : new Map();
   const result = syncTrees({ base: base.files, theirs: theirs.files, ours, forks: config.forks.forks, merge: gitMergeFile });
   if (resolved) {
-    result.report.unresolved = [...result.files].filter(([, bytes]) => MARKER.test(bytes.toString("utf8"))).map(([path]) => path).sort();
+    result.report.unresolved = [...result.files].filter(([, bytes]) => CONFLICT_MARKER.test(bytes.toString("utf8"))).map(([path]) => path).sort();
     if (result.report.unresolved.length) result.ok = false;
   }
   writeTree(srcDir, result.files);

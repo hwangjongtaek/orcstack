@@ -2,6 +2,9 @@
 // base = derive(old pin), theirs = derive(new commit), ours = current src/.
 // merge(ours, base, theirs) -> { ok, text } does the line-level merge; the CLI passes `git merge-file`.
 
+// The labels tools/sync.mjs gives `git merge-file`; a line that is exactly one of these is an unresolved sync conflict.
+export const CONFLICT_MARKER = /^(<<<<<<< orcstack|>>>>>>> upstream)$/m;
+
 const same = (a, b) => a !== undefined && b !== undefined && a.equals(b);
 
 export function syncTrees({ base, theirs, ours, forks, merge }) {
