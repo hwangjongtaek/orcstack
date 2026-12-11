@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
+upstream: pstack 0.15.51 (`aa9d1df`)
+
+### Fixed
+
+- **orc-mode Worktree cleanup:** `worktree-audit.sh`가 Cursor 대화 기록만 찾아, 에이전트가 아직 쓰는 worktree도 브랜치가 머지됐거나 PR이 닫혔으면 `safe`로 분류하던 문제. 이제 Claude Code, oh-my-pi, Codex 대화 기록도 찾아 최근 4일 안에 대화가 있으면 `verify-recent-chat`으로 분류한다. opencode 대화 기록(SQLite)은 아직 찾지 않는다. upstream 스크립트를 fork하지 않는다는 결정의 예외로 이 스크립트 하나만 fork했다(ADR-0009).
+- **setup-orcstack:** pstack 0.15.46 이후 어떤 skill도 읽지 않는 `reflect tooling`, `reflect judgment, divergent, synthesizer`, `architect runners` 역할을 묻지 않는다. 다시 실행하면 기존 모델 설정 파일에서 이 줄을 지운다. 쓰이지 않던 `reflect/references/synthesizer.md`도 뺐다.
+
 ## [0.3.0] - 2026-12-11
 
 upstream: pstack 0.15.51 (`aa9d1df`)

@@ -15,7 +15,7 @@ orcstack은 개인 프로젝트에서 AI 코딩 에이전트(Claude Code, Codex,
 
 이렇게 하면 에이전트가 무엇을 왜 바꿨는지 사람이 나중에 다시 찾을 수 있다.
 
-> **상태:** 현재 릴리스는 `0.3.0`이며 upstream pstack `0.15.51`을 기준으로 한다. 이번 릴리스의 검증 범위는 [0.3.0 release brief](docs/briefs/release-0-3-0.md)에 기록한다. 설치에는 `hwangjongtaek/orcstack` 저장소 접근 권한이 필요하다. 바뀐 내용은 [CHANGELOG](CHANGELOG.md)에 있다.
+> **상태:** 현재 릴리스는 `0.3.1`이며 upstream pstack `0.15.51`을 기준으로 한다. 이번 릴리스의 검증 범위는 [0.3.1 release brief](docs/briefs/release-0-3-1.md)에 기록한다. 설치에는 `hwangjongtaek/orcstack` 저장소 접근 권한이 필요하다. 바뀐 내용은 [CHANGELOG](CHANGELOG.md)에 있다.
 
 ## 개인 프로젝트와 회사 프로젝트
 
