@@ -4,6 +4,30 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+upstream: pstack 0.15.51 (`aa9d1df`)
+
+### Added
+
+- **reframe:** 만들려는 것의 전문 용어와 인접 분야에서 빌린 용어를 출처 확인과 함께 알려주고, 설명을 그 용어로 다시 쓴다(pstack 0.15.51, M5-10).
+- **no-prose:** 에이전트용 문서에서 강제할 수 있는 규칙은 코드·린트·테스트로 바꾸고, 남는 글은 blind ablation으로 거른다(pstack 0.15.51, M5-10).
+- **statechart:** TLA+ 모델에 더해 Lean 4 증명을 Mermaid 차트로 보여주고, 증명되지 않은 틈까지의 최단 경로를 표시한다(pstack 0.15.51).
+- **orc-mode:** 하위 에이전트가 가장 먼저 읽는 `worker.md`(pstack 0.15.46, M5-9).
+- **README:** 네 하네스의 설치본 갱신 명령과 실행 위치를 한 절로 모았다.
+
+### Changed
+
+- upstream pstack `0.15.42`(`bf0c7cd`)에서 `0.15.51`(`aa9d1df`)까지 반영했다. skill 본문이 짧아졌고, Eval playbook에 사전 등록, 대조군, ablation, 반복 시행, 결정적 검사 우선 규칙이 들어왔다(M5-9, M5-10).
+- **배포본:** upstream skill의 테스트 파일을 싣지 않는다. 하네스마다 약 3.8MB에서 0.8MB로 줄었다(M5-12).
+- **upstream sync job:** pstack을 마지막으로 바꾼 커밋을 대상으로 삼아 다른 플러그인 변경으로 PR이 쌓이지 않고, 충돌이 나도 `dist/`를 빌드한다. `src/`에 남은 충돌 마커는 Tier 0 validate가 막는다(M5-11).
+- **Tier 2:** routing e2e를 경우마다 두 번 돌리고 경우별 통과율을 요약에 보인다(M5-13).
+
+### Removed
+
+- **orc-mode:** Multi-phase plan playbook의 계획 골격과 `scripts/check-plan.mjs`(pstack 0.15.46).
+- **architect, reflect:** upstream이 본문으로 합친 reference 파일(pstack 0.15.46).
+
 ## [0.2.0] - 2026-11-16
 
 upstream: pstack 0.15.42 (`bf0c7cd`)
