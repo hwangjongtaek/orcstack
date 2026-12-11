@@ -1,4 +1,5 @@
-// The weekly sync job's decisions (M5-1): no-op, clean sync with a rebuilt dist/, and a conflict as a draft PR.
+// The weekly sync job's decisions (M5-1, M5-11): no-op, clean sync with a rebuilt dist/, a conflict as a draft PR with dist/ rebuilt,
+// and `to` pinned to the last commit that touches pstack.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -97,8 +98,19 @@ test("a clean sync moves the pin, rebuilds dist/, and writes a ready PR body", (
   assert.match(body, /유지·fork·제외/);
 });
 
-test("a conflict keeps the pin and opens a draft PR with the resolution steps", () => {
-  const { upstream, root, first, out, syncPr } = setup();
+test("to and the branch name follow the last commit that touches pstack, not later commits to other plugins", () => {
+  const { upstream, syncPr } = setup();
+  const second = commit(upstream, { "pstack/skills/how/SKILL.md": "---\nname: how\ndescription: how\n---\nline1\nline2 upstream\nline3\n" }, "second");
+  commit(upstream, { "other-plugin/README.md": "elsewhere\n" }, "elsewhere");
+  const result = syncPr();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.json.action, "open");
+  assert.equal(result.json.to, second);
+  assert.equal(result.json.branch, `sync/pstack-${second.slice(0, 7)}`);
+});
+
+test("a conflict keeps the pin, rebuilds dist/, and opens a draft PR with the resolution steps", () => {
+  const { upstream, root, first, out, run, syncPr } = setup();
   writeFileSync(join(root, "src", "skills/how/SKILL.md"), "---\nname: how\ndescription: how\n---\nline1\nline2 orcstack\nline3\n");
   const forksFile = join(root, "sync", "forks.json");
   const forks = JSON.parse(read(root, "sync/forks.json"));
@@ -115,4 +127,20 @@ test("a conflict keeps the pin and opens a draft PR with the resolution steps", 
   const body = readFileSync(join(out, "body.md"), "utf8");
   assert.match(body, /### 충돌 \(1\)/);
   assert.ok(body.includes(`node tools/sync.mjs --upstream <cursor/plugins clone> --to ${second} --resolved`), body);
+  assert.equal(run("build.mjs", "--check").status, 0, "dist/ matches src/ even with conflicts, so check shows the markers, not dist noise");
+  assert.doesNotMatch(body, /dist\/`를 다시 빌드하지 못했다/);
+});
+
+test("a conflict whose src/ does not build still opens the PR and says dist/ was not rebuilt", () => {
+  const { upstream, root, first, out, syncPr } = setup();
+  writeFileSync(join(root, "src", "skills/how/SKILL.md"), "---\nname: how\ndescription: how\n---\nline1\nline2 orcstack\nline3\n");
+  const forks = JSON.parse(read(root, "sync/forks.json"));
+  forks.forks.push({ path: "skills/how/SKILL.md", reason: "test", since: first });
+  writeFileSync(join(root, "sync", "forks.json"), JSON.stringify(forks));
+  commit(upstream, { "pstack/skills/how/SKILL.md": "---\nname: how\ndescription: how\n---\nline1\nline2 {{no-such-capability}}\nline3\n" }, "second");
+  const result = syncPr();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.json.action, "open");
+  assert.equal(result.json.ok, false);
+  assert.match(readFileSync(join(out, "body.md"), "utf8"), /dist\/`를 다시 빌드하지 못했다/);
 });

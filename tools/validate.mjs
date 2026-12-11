@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: node tools/validate.mjs [--root <dir>]
-// Tier 0 structural gate: sync config, harness tables, attribution, SKILL.md frontmatter, links, denylist residue in src/,
-// version agreement (VERSION, package.json, CHANGELOG), dist freshness.
+// Tier 0 structural gate: sync config, harness tables, attribution, SKILL.md frontmatter, links, denylist residue and
+// sync conflict markers in src/, version agreement (VERSION, package.json, CHANGELOG), dist freshness.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { staleDist } from "./build.mjs";
@@ -9,6 +9,7 @@ import { readTree } from "./derive.mjs";
 import { CAPABILITIES, HARNESSES, loadHarness } from "./lib/capabilities.mjs";
 import { checkVersion } from "./lib/changelog.mjs";
 import { scanResidue } from "./lib/derive.mjs";
+import { CONFLICT_MARKER } from "./lib/sync.mjs";
 import { loadSyncConfig } from "./lib/sync-config.mjs";
 import { checkAttribution, checkFrontmatter, checkLinks } from "./lib/validate.mjs";
 
@@ -40,10 +41,11 @@ if (config) add("attribution", checkAttribution(files, config.upstream.pin.commi
 add("frontmatter", checkFrontmatter(files));
 add("links", checkLinks(docs));
 
-if (config) {
-  const src = new Map([...files].filter(([path]) => path.startsWith("src/")).map(([path, bytes]) => [path.slice(4), bytes]));
-  add("denylist", scanResidue(src, config).map((r) => `src/${r.path}:${r.line}: ${r.id} (${r.kind}) ${r.text}`));
-}
+const src = new Map([...files].filter(([path]) => path.startsWith("src/")).map(([path, bytes]) => [path.slice(4), bytes]));
+if (config) add("denylist", scanResidue(src, config).map((r) => `src/${r.path}:${r.line}: ${r.id} (${r.kind}) ${r.text}`));
+add("conflict", [...src].flatMap(([path, bytes]) =>
+  bytes.toString("utf8").split("\n").flatMap((line, i) => (CONFLICT_MARKER.test(line) ? [`src/${path}:${i + 1}: ${line}`] : [])),
+));
 
 const text = (path) => files.get(path)?.toString("utf8");
 add("version", checkVersion({

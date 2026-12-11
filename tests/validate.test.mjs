@@ -67,6 +67,17 @@ test("validate fails on denylist residue in src/", () => {
   assert.match(result.stdout, /denylist.*src\/skills\/x\/SKILL\.md:5.*cursor/);
 });
 
+test("validate fails on sync conflict markers left in src/", () => {
+  const root = scratchRoot();
+  mkdirSync(join(root, "src", "skills", "x"), { recursive: true });
+  writeFileSync(join(root, "src", "skills", "x", "SKILL.md"), "---\nname: x\ndescription: d\n---\n<<<<<<< orcstack\nours\n=======\ntheirs\n>>>>>>> upstream\n");
+  spawnSync(process.execPath, [join(REPO, "tools", "build.mjs"), "--root", root]);
+  const result = validate(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /^conflict: src\/skills\/x\/SKILL\.md:5: <<<<<<< orcstack$/m);
+  assert.match(result.stdout, /^conflict: src\/skills\/x\/SKILL\.md:9: >>>>>>> upstream$/m);
+});
+
 test("validate fails when dist/ is stale", () => {
   const root = scratchRoot();
   writeFileSync(join(root, "VERSION"), "9.9.9\n");

@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // The weekly upstream sync job (M5-1), minus git and GitHub: .github/workflows/sync.yml commits, pushes, and opens the PR.
-// Syncs src/ to the upstream ref in sync/upstream.json, rebuilds dist/ when the sync passes, and writes the PR body.
+// Syncs src/ to the last commit on the upstream ref in sync/upstream.json that touches its subdir (or to --to as given),
+// so commits to other plugins do not change the branch name. Rebuilds dist/ even on a conflict (SSOT §6 C6), then writes the PR body.
 // A person reviews and merges the PR.
 // Usage: node tools/sync-pr.mjs --upstream <cursor/plugins clone> --out <dir> [--to <ref>] [--root <orcstack root>]
-// Prints one JSON object: {action: "none" | "open", ok, from, to, branch, title, draft, body}. Exit 0 unless a tool breaks.
+// Prints one JSON object: {action: "none" | "open", ok, from, to, branch, title, draft, body}. Exit 0 unless a tool breaks
+// (a failed dist/ build after a clean sync counts; after a conflict the body says dist/ was not rebuilt).
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,7 +26,8 @@ const pinFile = join(root, "sync", "upstream.json");
 const pinText = readFileSync(pinFile, "utf8");
 const config = JSON.parse(pinText);
 const from = config.pin.commit;
-const to = execFileSync("git", ["-C", upstream, "rev-parse", `${arg("--to") ?? config.ref}^{commit}`], { encoding: "utf8" }).trim();
+const git = (...args) => execFileSync("git", ["-C", upstream, ...args], { encoding: "utf8" }).trim();
+const to = arg("--to") ? git("rev-parse", `${arg("--to")}^{commit}`) : git("log", "-1", "--format=%H", config.ref, "--", config.subdir);
 const short = (sha) => sha.slice(0, 7);
 
 if (to === from) {
@@ -48,12 +51,10 @@ if (ok && ["updated", "added", "deleted", "merged"].every((list) => report[list]
   console.log(JSON.stringify({ action: "none", ok, from, to, reason: "upstream changed nothing orcstack derives" }, null, 2));
   process.exit(0);
 }
-if (ok) {
-  const build = tool("build.mjs");
-  if (build.status !== 0) {
-    process.stderr.write(build.stderr);
-    process.exit(2);
-  }
+const build = tool("build.mjs");
+if (build.status !== 0) {
+  process.stderr.write(build.stderr);
+  if (ok) process.exit(2);
 }
 
 const todo = [
@@ -62,6 +63,9 @@ const todo = [
   "- [ ] 신규 skill마다 유지·fork·제외를 정한다. 제외는 `sync/upstream.json`의 `exclude`에, fork는 `sync/forks.json`에 이유와 함께 넣는다.",
   "- [ ] 사라진 skill과 삭제된 파일을 orcstack이 참조하던 곳(`src/`의 orcstack 고유 파일, `harness/`, 문서)이 없는지 본다.",
   "- [ ] `src/` denylist 잔존이 있으면 치환 규칙(`sync/substitutions.json`)을 더하거나 그 파일을 fork해 고친다. tier0 validate가 잔존을 막는다.",
+  ...(build.status === 0
+    ? []
+    : [`- [ ] 충돌 상태의 \`src/\`로는 \`dist/\`를 다시 빌드하지 못했다: \`${build.stderr.split("\n").find((line) => /Error:/.test(line)) ?? "build.mjs failed"}\``]),
   ...(ok
     ? []
     : [

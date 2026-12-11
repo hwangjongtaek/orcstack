@@ -1,18 +1,18 @@
 # upstream sync 운영
 
-orcstack의 `src/`는 upstream pstack(`cursor/plugins`의 `pstack/`)에서 파생된다. upstream 갱신은 주간 sync PR로만 들어오고, 머지는 사람이 한다. 판정 규칙은 [M1-5 brief](../briefs/m1-5-sync.md), 이 작업의 근거는 [M5-1 brief](../briefs/m5-1-weekly-sync.md)에 있다.
+orcstack의 `src/`는 upstream pstack(`cursor/plugins`의 `pstack/`)에서 파생된다. upstream 갱신은 주간 sync PR로만 들어오고, 머지는 사람이 한다. 판정 규칙은 [M1-5 brief](../briefs/m1-5-sync.md), 이 작업의 근거는 [M5-1 brief](../briefs/m5-1-weekly-sync.md)와 [M5-11 brief](../briefs/m5-11-sync-job-noise.md)에 있다.
 
 ## 주간 job
 
 `.github/workflows/sync.yml`이 매주 월요일 09:00(KST)에 돈다. Actions 탭에서 **sync → Run workflow**로 바로 돌릴 수도 있다.
 
-1. upstream을 clone하고 `node tools/sync-pr.mjs`로 `sync/upstream.json`의 `ref`(`main`)까지 sync한다.
+1. upstream을 clone하고 `node tools/sync-pr.mjs`로 sync한다. 대상은 `sync/upstream.json`의 `ref`(`main`)에서 `pstack/`을 건드린 마지막 커밋이다. 다른 플러그인만 바뀐 커밋은 대상과 브랜치 이름을 바꾸지 않는다.
 2. 아래 경우에는 아무것도 하지 않는다.
    - upstream이 pin에서 움직이지 않았다.
    - upstream은 움직였지만 orcstack이 파생하는 파일은 그대로다. 다른 플러그인이나 `exclude` 경로만 바뀐 경우다. pin도 그대로 둔다.
-3. sync가 통과하면 `dist/`를 다시 빌드하고 PR을 연다. 실패하면 충돌 마커를 남긴 채 draft PR로 연다.
+3. `dist/`를 다시 빌드하고 PR을 연다. sync가 실패하면 충돌 마커를 남긴 채 draft PR로 연다. 충돌이어도 `dist/`를 빌드하므로 `npm run check`에는 `dist` 노이즈 대신 tier0 validate가 찾은 충돌 마커(`conflict: src/...`)가 나온다. 충돌 상태의 `src/`가 빌드되지 않으면 본문에 그 오류를 적는다.
    - 플랜이 draft를 지원하지 않으면 제목에 "(충돌 해결 필요)"를 붙인 일반 PR로 연다.
-4. 브랜치는 `sync/pstack-<upstream sha7>`이다. 같은 브랜치가 이미 있으면 push하지 않는다. 사람이 그 브랜치에서 충돌을 풀고 있을 수 있기 때문이다.
+4. 브랜치는 `sync/pstack-<upstream sha7>`이고, sha는 1번의 대상 커밋이다. 같은 브랜치가 이미 있으면 push하지 않는다. 사람이 그 브랜치에서 충돌을 풀고 있을 수 있기 때문이다.
 
 PR 본문에는 다음이 들어간다.
 
