@@ -96,9 +96,17 @@ jobs:
             if node "$@" > "$RUNNER_TEMP/out.json"; then result=pass; else result=FAIL; failed=1; fi
             cat "$RUNNER_TEMP/out.json"
             echo "::endgroup::"
-            echo "- \`$*\`: $result" >> "$GITHUB_STEP_SUMMARY"
+            # shellcheck disable=SC2016 # JavaScript template literal, not shell
+            rate=$(node -e '
+              try {
+                const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).rate;
+                console.log(Object.entries(r).map(([c, v]) => `${c} ${v}`).join(", "));
+              } catch {}
+            ' "$RUNNER_TEMP/out.json")
+            echo "- \`$*\`: $result${rate:+ ($rate)}" >> "$GITHUB_STEP_SUMMARY"
           }
-          e2e tests/e2e/routing.mjs
+          # Routing is a pass rate, not one run (Eval playbook step 4): two runs per case, every run must pass.
+          e2e tests/e2e/routing.mjs --repeat 2
           e2e tests/e2e/gate.mjs
           e2e tests/e2e/extensions.mjs --case extend
           e2e tests/e2e/extensions.mjs --case off

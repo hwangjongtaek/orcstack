@@ -17,6 +17,6 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "check": "npm run tier0 && npm run test",
     "e2e:install": "node tests/e2e/install-smoke.mjs",
-    "e2e:model": "node tests/e2e/routing.mjs; r=$?; node tests/e2e/gate.mjs || r=1; node tests/e2e/extensions.mjs --case extend || r=1; node tests/e2e/extensions.mjs --case off || r=1; exit $r"
+    "e2e:model": "node tests/e2e/routing.mjs --repeat 2; r=$?; node tests/e2e/gate.mjs || r=1; node tests/e2e/extensions.mjs --case extend || r=1; node tests/e2e/extensions.mjs --case off || r=1; exit $r"
   }
 }
