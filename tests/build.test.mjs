@@ -39,6 +39,8 @@ test("setup skill renders a harness-local model sheet without foreign defaults",
     assert.match(rendered, /# defaults: 2/);
     assert.match(rendered, /unlimited.*max reasoning[\s\S]*large.*xhigh reasoning[\s\S]*medium.*high reasoning[\s\S]*small.*medium reasoning/);
     assert.doesNotMatch(rendered, /^how explorer:|^how explainer:|^why investigators:|^why synthesizer:/m);
+    const live = rendered.split("\n").filter((line) => !line.includes("retired")).join("\n");
+    assert.doesNotMatch(live, /reflect tooling|reflect judgment|architect runners/, `${name} setup must not ask for roles no skill reads`);
     assert.doesNotMatch(rendered, /claude-(?:opus|fable|sonnet|haiku)-\d|gemini-\d|gpt-\d/);
   }
 });
