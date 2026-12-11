@@ -2,6 +2,8 @@
 
 orcstack이 pstack 위에 더하는 운영 원칙이다. skill과 playbook은 이 문서의 규칙을 구현하고, 충돌하면 이 문서가 기준이다.
 
+배경과 원본은 [위키 글](https://wiki.orchwang.dev/2026/11/03/tdd-ratchet-lightweight-ci-pstack.html)을 참조한다. orcstack 문서에는 위키의 원본 링크를 자유롭게 포함한다.
+
 ## 네 개의 층
 
 | 층 | 묻는 것 | orcstack에서 다루는 것 |
